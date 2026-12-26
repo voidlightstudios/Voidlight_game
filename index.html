@@ -123,7 +123,7 @@ step('in',60,'OPENING…');step('open',900);step('show',1300);step('drop',1600,'
 CT.push(setTimeout(fin,5500));
 function fin(){CT.forEach(clearTimeout);CT=[];o.classList.remove('on');st.className='stage';$('skip').onclick=null;play(x)}
 $('skip').onclick=fin}
-function play(x){$('mt').textContent=x.t;$('f').src='games/'+encodeURIComponent(x.file);$('m').classList.add('on')}
+function play(x){$('mt').textContent=x.t;var p=x.file.indexOf('/')>-1?x.file.split('/').map(encodeURIComponent).join('/'):'games/'+encodeURIComponent(x.file);$('f').src=p;$('m').classList.add('on')}
 $('cl').onclick=function(){$('m').classList.remove('on');$('f').src='about:blank'};
 $('fs').onclick=function(){var f=$('f'),fn=f.requestFullscreen||f.webkitRequestFullscreen;if(fn){fn.call(f)}else{$('m').classList.toggle('full')}};
 document.addEventListener('keydown',function(e){if(e.key=='Escape')$('m').classList.remove('full')});
