@@ -460,7 +460,7 @@ roomCodeInput.value=getRoomCode();
 $('roomBtn').onclick=()=>{roomCodeInput.value=getRoomCode();roomPanel.style.display='flex'};
 $('closeRoom').onclick=()=>roomPanel.style.display='none';
 $('newRoom').onclick=()=>{const u=new URL(location);u.searchParams.set('room',Math.random().toString(36).slice(2,8));location.href=u.href};
-$('joinRoom').onclick=()=>{const code=roomCodeInput.value.trim().toLower().replace(/[^a-z0-9_-]/g,'');if(!code)return;const u=new URL(location);u.searchParams.set('room',code);location.href=u.href};
+$('joinRoom').onclick=()=>{const code=roomCodeInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');if(!code)return;const u=new URL(location);u.searchParams.set('room',code);location.href=u.href};
 $('copyRoom').onclick=async()=>{const u=new URL(location);u.searchParams.set('room',getRoomCode());try{await navigator.clipboard.writeText(u.href);$('msg').textContent='Room link copied';setTimeout(()=>$('msg').textContent='',1600)}catch(e){roomCodeInput.select();$('msg').textContent='Copy the room link from the address bar';setTimeout(()=>$('msg').textContent='',2200)}};
 
 function frame(now){const held=vf?{...K}:null;if(held){K.f=K.b=K.l=K.r=K.w=false;sp=0}
