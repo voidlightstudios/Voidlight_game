@@ -128,6 +128,6 @@ $('cl').onclick=function(){$('m').classList.remove('on');$('f').src='about:blank
 $('fs').onclick=function(){var f=$('f'),fn=f.requestFullscreen||f.webkitRequestFullscreen;if(fn){fn.call(f)}else{$('m').classList.toggle('full')}};
 document.addEventListener('keydown',function(e){if(e.key=='Escape')$('m').classList.remove('full')});
 function html(x){return Promise.resolve(x)}
-fetch('games.json?v=3').then(function(r){return r.json()}).then(function(j){GAMES=j.map(function(g){return{t:g.title,c:g.category||'Arcade',e:g.emoji,b:g.color,file:g.file}});render()}).catch(function(){render()});
+fetch('games.json?v=4').then(function(r){return r.json()}).then(function(j){GAMES=j.map(function(g){return{t:g.title,c:g.category||'Arcade',e:g.emoji,b:g.color,file:g.file}});render()}).catch(function(){render()});
 render();
 </script></body></html>
