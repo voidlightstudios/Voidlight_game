@@ -12,10 +12,16 @@ canvas{display:block;position:fixed;inset:0}
 .pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
 button{width:66px;height:66px;border-radius:50%;border:1px solid #eaf0ff66;background:#070b1699;color:var(--ink);font-size:22px;touch-action:none}
 #map,#jmap{display:none}
+#roomPanel{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:#000b}
+#roomBox{width:min(320px,calc(100% - 40px));border:1px solid #eaf0ff66;border-radius:18px;background:#070b16f2;padding:18px;text-align:center}
+#roomCode{width:160px;height:44px;margin:10px 0;box-sizing:border-box;border:1px solid #eaf0ff66;border-radius:22px;background:#10162a;color:var(--ink);text-align:center;font:700 18px system-ui;text-transform:lowercase;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#roomBox button{width:auto;height:44px;margin:4px;border-radius:22px;padding:0 16px;font-size:14px}
 </style></head><body>
 <div id="hud"><span id="score"></span><span id="speed"></span></div>
 <button id="mute" aria-label="Sound on or off" style="position:fixed;right:14px;top:calc(40px + env(safe-area-inset-top,0px));width:44px;height:44px;font-size:18px">🔊</button>
 <button id="view" style="position:fixed;right:14px;top:calc(146px + env(safe-area-inset-top,0px));width:64px;height:44px;border-radius:22px;font-size:13px">Camera</button>
+<button id="roomBtn" aria-label="Create or join a room" style="position:fixed;right:14px;top:calc(198px + env(safe-area-inset-top,0px));width:64px;height:44px;border-radius:22px;font-size:13px">Room</button>
+<div id="roomPanel"><div id="roomBox"><b>Co-op Room</b><br><input id="roomCode" maxlength="24" aria-label="Room code"><br><button id="joinRoom">Join</button><button id="copyRoom">Copy link</button><button id="newRoom">New</button><br><button id="closeRoom">Close</button></div></div>
 <button id="map" style="position:fixed;left:14px;top:calc(40px + env(safe-area-inset-top,0px));width:64px;height:44px;border-radius:22px;font-size:13px">Weather</button>
 <button id="camp" style="position:fixed;left:14px;top:calc(92px + env(safe-area-inset-top,0px));width:64px;height:44px;border-radius:22px;font-size:13px">Camp</button>
 <div id="compass" style="position:fixed;left:0;right:0;top:calc(34px + env(safe-area-inset-top,0px));text-align:center;pointer-events:none;text-shadow:0 1px 4px #000"></div>
@@ -446,6 +452,17 @@ $('view').onclick=nextView;addEventListener('keydown',e=>{if(e.code=='KeyC'&&!e.
 const el=R.domElement;el.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)};
 el.onpointermove=e=>{if(drag?.id!=e.pointerId)return;lookX-=(e.clientX-drag.x)*.008;lookY=T.MathUtils.clamp(lookY+(e.clientY-drag.y)*.02,-8,8);drag.x=e.clientX;drag.y=e.clientY};
 el.onpointerup=el.onpointercancel=()=>drag=null;
+
+/* room controls */
+const roomPanel=$('roomPanel'),roomCodeInput=$('roomCode');
+const getRoomCode=()=>new URL(location).searchParams.get('room')||'';
+roomCodeInput.value=getRoomCode();
+$('roomBtn').onclick=()=>{roomCodeInput.value=getRoomCode();roomPanel.style.display='flex'};
+$('closeRoom').onclick=()=>roomPanel.style.display='none';
+$('newRoom').onclick=()=>{const u=new URL(location);u.searchParams.set('room',Math.random().toString(36).slice(2,8));location.href=u.href};
+$('joinRoom').onclick=()=>{const code=roomCodeInput.value.trim().toLower().replace(/[^a-z0-9_-]/g,'');if(!code)return;const u=new URL(location);u.searchParams.set('room',code);location.href=u.href};
+$('copyRoom').onclick=async()=>{const u=new URL(location);u.searchParams.set('room',getRoomCode());try{await navigator.clipboard.writeText(u.href);$('msg').textContent='Room link copied';setTimeout(()=>$('msg').textContent='',1600)}catch(e){roomCodeInput.select();$('msg').textContent='Copy the room link from the address bar';setTimeout(()=>$('msg').textContent='',2200)}};
+
 function frame(now){const held=vf?{...K}:null;if(held){K.f=K.b=K.l=K.r=K.w=false;sp=0}
 const dt=Math.min((now-last)/1000,.05);last=now;
  if(!air)sp+=((K.f?18:0)-(K.b?9:0))*dt;sp*=Math.exp(-dt*(air?.05:K.f||K.b?.6:1.6));sp=T.MathUtils.clamp(sp,-10,28);cool-=dt;
